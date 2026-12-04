@@ -403,17 +403,21 @@ maintainers rather than assuming it belongs on FNCX.
   the `Signed-off-by:` trailer on *each* commit in the PR, not just
   somewhere in the branch's history — an empty commit added on top that
   carries the trailer still leaves the original commit failing, and the
-  check stays red. Fixing it for real means rewriting the offending
-  commit(s)' own messages and force-pushing:
+  check stays red. (Whether the app's own remediation-commit mechanism is
+  enabled depends on the repo's DCO config, and it needs a specially
+  worded commit, not just a trailer.) Fixing it for real means rewriting
+  the offending commit(s)' own messages and force-pushing:
   ```sh
   # one bad commit at the tip
   git commit --amend --no-edit -s
   # several bad commits in a row, back to (but not including) <base>
   git rebase --exec "git commit --amend --no-edit -s" <base>
-  git push --force-with-lease
+  git push --force-with-lease=<branch>:<expected-sha>
   ```
   This rewrites history already on the remote, so treat it like any other
   force-push: confirm before doing it on a shared branch, and know which
   commits in the range already had the trailer before you blanket-amend
   (unrelated commits already carrying one don't break from a second
-  `-s`, but check first rather than assuming).
+  `-s`, but check first rather than assuming). `-s` stamps *your*
+  sign-off, so run it only over commits you authored, never over a range
+  that includes someone else's.
